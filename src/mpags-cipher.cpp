@@ -18,6 +18,7 @@ int main(int argc, char* argv[])
     std::string inputFile{""};
     std::string outputFile{""};
     std::ifstream in_file{""};
+    std::ofstream out_file{""};
 
     // Process command line arguments
     const bool cmdLineStatus{processCommandLine(
@@ -61,9 +62,9 @@ int main(int argc, char* argv[])
     std::string inputText;
 
     // Read in user input from stdin/file
-    // Warn that input file option not yet implemented
     if (!inputFile.empty()) {
         in_file.open(inputFile);
+        // warning if input file is broken
         if (!in_file.good()) {
             std::cerr << "[warning] file " << inputFile << " not good. using command line input instead." << std::endl;
         }
@@ -72,8 +73,10 @@ int main(int argc, char* argv[])
             while (in_file >> inputChar) {
                 inputText += transformChar(inputChar);
             }
+            in_file.close();
         }
     }
+    // for if no input file given or if input file is broken
     if (inputFile.empty() || !in_file.good()) {
         // loop over each character from user input if no file input given
         while (std::cin >> inputChar) {
@@ -84,14 +87,20 @@ int main(int argc, char* argv[])
     
 
     // Print out the transliterated text
-
-    // Warn that output file option not yet implemented
     if (!outputFile.empty()) {
-        std::cerr << "[warning] output to file ('" << outputFile
-                  << "') not implemented yet, using stdout\n";
+        out_file.open(outputFile);
+        if (!out_file.good()) {
+            std::cerr << "[warning] file " << inputFile << " not good. using command line input instead." << std::endl; 
+        }
+        else {
+            out_file << inputText << std::endl;
+            out_file.close();
+        }
     }
-
-    std::cout << inputText << std::endl;
+    // for if no output file given or if broken
+    if (outputFile.empty() || !out_file.good()) {
+        std::cout << inputText << std::endl;
+    }
 
     // No requirement to return from main, but we do so for clarity
     // and for consistency with other functions
