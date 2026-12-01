@@ -3,6 +3,7 @@
 
 #include <cctype>
 #include <iostream>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -16,6 +17,7 @@ int main(int argc, char* argv[])
     bool versionRequested{false};
     std::string inputFile{""};
     std::string outputFile{""};
+    std::ifstream in_file{""};
 
     // Process command line arguments
     const bool cmdLineStatus{processCommandLine(
@@ -61,14 +63,25 @@ int main(int argc, char* argv[])
     // Read in user input from stdin/file
     // Warn that input file option not yet implemented
     if (!inputFile.empty()) {
-        std::cerr << "[warning] input from file ('" << inputFile
-                  << "') not implemented yet, using stdin\n";
+        in_file.open(inputFile);
+        if (!in_file.good()) {
+            std::cerr << "[warning] file " << inputFile << " not good. using command line input instead." << std::endl;
+        }
+        else {
+            // loop over each character from user input
+            while (in_file >> inputChar) {
+                inputText += transformChar(inputChar);
+            }
+        }
+    }
+    if (inputFile.empty() || !in_file.good()) {
+        // loop over each character from user input if no file input given
+        while (std::cin >> inputChar) {
+            inputText += transformChar(inputChar);
+        }
     }
 
-    // loop over each character from user input
-    while (std::cin >> inputChar) {
-        inputText += transformChar(inputChar);
-    }
+    
 
     // Print out the transliterated text
 
