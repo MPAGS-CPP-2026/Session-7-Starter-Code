@@ -20,10 +20,11 @@ int main(int argc, char* argv[])
     std::string outputFile{""};
     std::ifstream in_file{""};
     std::ofstream out_file{""};
+    std::string key{""};
 
     // Process command line arguments
     const bool cmdLineStatus{processCommandLine(
-        cmdLineArgs, helpRequested, versionRequested, inputFile, outputFile, encrypt)};
+        cmdLineArgs, helpRequested, versionRequested, inputFile, outputFile, encrypt, key)};
 
     // Any failure in the argument processing means we can't continue
     // Use a non-zero return value to indicate failure
@@ -47,6 +48,7 @@ int main(int argc, char* argv[])
             << "  --encrypt        Encrypt the message passed\n"
             << "  --decrypt        Decrypt the message passed\n"
             << "                   Default for en/decryption set to false (decryption)\n\n"
+            << "  --key KEY        Provides a key to use for cypher\n\n"
             << std::endl;
         // Help requires no further action, so return from main
         // with 0 used to indicate success
@@ -94,6 +96,14 @@ int main(int argc, char* argv[])
         std::cout << "Decrypting not yet implemented" << std::endl;
     } else {
         std::cerr << "Error with encryption flag (how did you get this its a boolean)" << std::endl;
+    }
+
+    if (key != "") {
+        std::cout << "Key provided is: " << key << std::endl;
+        std::cout << "Key usage not yet implemented" << std::endl;
+    } else {
+        std::cout << "No key provided" << std::endl;
+        std::cout << "Key usage not yet implemented" << std::endl;
     }
 
     // Print out the transliterated text
