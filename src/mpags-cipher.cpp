@@ -15,6 +15,7 @@ int main(int argc, char* argv[])
     // Options that might be set by the command-line arguments
     bool helpRequested{false};
     bool versionRequested{false};
+    bool encrypt{false};
     std::string inputFile{""};
     std::string outputFile{""};
     std::ifstream in_file{""};
@@ -22,7 +23,7 @@ int main(int argc, char* argv[])
 
     // Process command line arguments
     const bool cmdLineStatus{processCommandLine(
-        cmdLineArgs, helpRequested, versionRequested, inputFile, outputFile)};
+        cmdLineArgs, helpRequested, versionRequested, inputFile, outputFile, encrypt)};
 
     // Any failure in the argument processing means we can't continue
     // Use a non-zero return value to indicate failure
@@ -43,6 +44,9 @@ int main(int argc, char* argv[])
             << "                   Stdin will be used if not supplied\n\n"
             << "  -o FILE          Write processed text to FILE\n"
             << "                   Stdout will be used if not supplied\n\n"
+            << "  --encrypt        Encrypt the message passed\n"
+            << "  --decrypt        Decrypt the message passed\n"
+            << "                   Default for en/decryption set to false (decryption)\n\n"
             << std::endl;
         // Help requires no further action, so return from main
         // with 0 used to indicate success
@@ -84,7 +88,13 @@ int main(int argc, char* argv[])
         }
     }
 
-    
+    if (encrypt) {
+        std::cout << "Encrypting not yet implemented" << std::endl;
+    } else if (!encrypt) {
+        std::cout << "Decrypting not yet implemented" << std::endl;
+    } else {
+        std::cerr << "Error with encryption flag (how did you get this its a boolean)" << std::endl;
+    }
 
     // Print out the transliterated text
     if (!outputFile.empty()) {
