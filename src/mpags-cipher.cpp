@@ -1,8 +1,10 @@
 #include "ProcessCommandLine.hpp"
 #include "TransformChar.hpp"
+#include "RunCaesarCipher.hpp"
 
 #include <cctype>
 #include <iostream>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -14,12 +16,16 @@ int main(int argc, char* argv[])
     // Options that might be set by the command-line arguments
     bool helpRequested{false};
     bool versionRequested{false};
+    bool encrypt{false};
     std::string inputFile{""};
     std::string outputFile{""};
+    std::ifstream in_file{""};
+    std::ofstream out_file{""};
+    std::string key{""};
 
     // Process command line arguments
     const bool cmdLineStatus{processCommandLine(
-        cmdLineArgs, helpRequested, versionRequested, inputFile, outputFile)};
+        cmdLineArgs, helpRequested, versionRequested, inputFile, outputFile, encrypt, key)};
 
     // Any failure in the argument processing means we can't continue
     // Use a non-zero return value to indicate failure
@@ -40,6 +46,10 @@ int main(int argc, char* argv[])
             << "                   Stdin will be used if not supplied\n\n"
             << "  -o FILE          Write processed text to FILE\n"
             << "                   Stdout will be used if not supplied\n\n"
+            << "  --encrypt        Encrypt the message passed\n"
+            << "  --decrypt        Decrypt the message passed\n"
+            << "                   Default for en/decryption set to false (decryption)\n\n"
+            << "  --key KEY        Provides a key to use for cypher\n\n"
             << std::endl;
         // Help requires no further action, so return from main
         // with 0 used to indicate success
@@ -56,29 +66,62 @@ int main(int argc, char* argv[])
 
     // Initialise variables
     char inputChar{'x'};
-    std::string inputText;
+    std::string inputText{""};
+    std::string outputText{""};
 
     // Read in user input from stdin/file
-    // Warn that input file option not yet implemented
     if (!inputFile.empty()) {
-        std::cerr << "[warning] input from file ('" << inputFile
-                  << "') not implemented yet, using stdin\n";
+        in_file.open(inputFile);
+        // warning if input file is broken
+        if (!in_file.good()) {
+            std::cerr << "[warning] file " << inputFile << " not good. using command line input instead." << std::endl;
+        }
+        else {
+            // loop over each character from user input
+            while (in_file >> inputChar) {
+                inputText += transformChar(inputChar);
+            }
+            in_file.close();
+        }
+    }
+    // for if no input file given or if input file is broken
+    if (inputFile.empty() || !in_file.good()) {
+        // loop over each character from user input if no file input given
+        while (std::cin >> inputChar) {
+            inputText += transformChar(inputChar);
+        }
     }
 
-    // loop over each character from user input
-    while (std::cin >> inputChar) {
-        inputText += transformChar(inputChar);
+    if (key != "") {
+        std::cout << "Key provided is: " << key << std::endl;
+    } else {
+        std::cout << "No key provided. Setting key to 0." << std::endl;
+        key = "0";
+    }
+
+    std::size_t key_size_t{};
+    key_size_t = std::stoul(key);
+    if (key_size_t > 25) {
+        std::cerr << "Cipher key outside valid range [0,25]. Exiting...";
+    } else{
+        outputText = runCaesarCipher(inputText, key_size_t, encrypt);
     }
 
     // Print out the transliterated text
-
-    // Warn that output file option not yet implemented
     if (!outputFile.empty()) {
-        std::cerr << "[warning] output to file ('" << outputFile
-                  << "') not implemented yet, using stdout\n";
+        out_file.open(outputFile);
+        if (!out_file.good()) {
+            std::cerr << "[warning] file " << outputFile << " not good. using command line input instead." << std::endl; 
+        }
+        else {
+            out_file << outputText << std::endl;
+            out_file.close();
+        }
     }
-
-    std::cout << inputText << std::endl;
+    // for if no output file given or if broken
+    if (outputFile.empty() || !out_file.good()) {
+        std::cout << outputText << std::endl;
+    }
 
     // No requirement to return from main, but we do so for clarity
     // and for consistency with other functions
