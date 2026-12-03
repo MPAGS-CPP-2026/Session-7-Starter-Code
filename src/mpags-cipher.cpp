@@ -1,5 +1,6 @@
 #include "ProcessCommandLine.hpp"
 #include "TransformChar.hpp"
+#include "RunCaesarCipher.hpp"
 
 #include <cctype>
 #include <iostream>
@@ -65,7 +66,8 @@ int main(int argc, char* argv[])
 
     // Initialise variables
     char inputChar{'x'};
-    std::string inputText;
+    std::string inputText{""};
+    std::string outputText{""};
 
     // Read in user input from stdin/file
     if (!inputFile.empty()) {
@@ -90,36 +92,35 @@ int main(int argc, char* argv[])
         }
     }
 
-    if (encrypt) {
-        std::cout << "Encrypting not yet implemented" << std::endl;
-    } else if (!encrypt) {
-        std::cout << "Decrypting not yet implemented" << std::endl;
-    } else {
-        std::cerr << "Error with encryption flag (how did you get this its a boolean)" << std::endl;
-    }
-
     if (key != "") {
         std::cout << "Key provided is: " << key << std::endl;
-        std::cout << "Key usage not yet implemented" << std::endl;
     } else {
-        std::cout << "No key provided" << std::endl;
-        std::cout << "Key usage not yet implemented" << std::endl;
+        std::cout << "No key provided. Setting key to 0." << std::endl;
+        key = "0";
+    }
+
+    std::size_t key_size_t{};
+    key_size_t = std::stoul(key);
+    if (key_size_t > 25) {
+        std::cerr << "Cipher key outside valid range [0,25]. Exiting...";
+    } else{
+        outputText = runCaesarCipher(inputText, key_size_t, encrypt);
     }
 
     // Print out the transliterated text
     if (!outputFile.empty()) {
         out_file.open(outputFile);
         if (!out_file.good()) {
-            std::cerr << "[warning] file " << inputFile << " not good. using command line input instead." << std::endl; 
+            std::cerr << "[warning] file " << outputFile << " not good. using command line input instead." << std::endl; 
         }
         else {
-            out_file << inputText << std::endl;
+            out_file << outputText << std::endl;
             out_file.close();
         }
     }
     // for if no output file given or if broken
     if (outputFile.empty() || !out_file.good()) {
-        std::cout << inputText << std::endl;
+        std::cout << outputText << std::endl;
     }
 
     // No requirement to return from main, but we do so for clarity
